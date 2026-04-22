@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Settings — Claude Projects Sorter</title>
+  <link rel="stylesheet" href="settings.css" />
+</head>
+<body>
+  <div class="container">
+
+    <header>
+      <button class="back-btn" id="backBtn" title="Back">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+          <path d="M11 4L6 9l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <div class="title-block">
+        <h1>Settings</h1>
+        <p class="subtitle">Claude Projects Sorter</p>
+      </div>
+    </header>
+
+    <div class="section-label">Behaviour</div>
+    <div class="card">
+      <div class="toggle-row">
+        <div>
+          <div class="toggle-label">Auto-sort by default</div>
+          <div class="toggle-desc">New installs start with auto-sort on</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="defaultAutoSort" />
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="section-label">About</div>
+    <div class="card about-card">
+      <div class="about-row">
+        <span class="about-key">Author</span>
+        <span class="about-val">William Totman II</span>
+      </div>
+      <div class="divider"></div>
+      <div class="about-row">
+        <span class="about-key">Source Code</span>
+        <a class="about-link" href="https://github.com/willtchambering/" target="_blank" rel="noopener">
+          github.com/willtchambering
+          <svg width="11" height="11" viewBox="0 0 11 11" fill="none">
+            <path d="M2 9L9 2M9 2H4M9 2v5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+      </div>
+      <div class="divider"></div>
+      <div class="about-row">
+        <span class="about-key">Version</span>
+        <span class="about-val">1.0.0</span>
+      </div>
+    </div>
+
+    <div class="copyright">
+      © <span id="year"></span> William Totman II. All rights reserved.
+    </div>
+
+  </div>
+  <script src="settings.js"></script>
+</body>
+</html>

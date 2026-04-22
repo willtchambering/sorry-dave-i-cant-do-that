@@ -38,6 +38,10 @@ header {
 
 .logo svg { display: block; }
 
+.title-block {
+  flex: 1;
+}
+
 .title-block h1 {
   font-size: 15px;
   font-weight: 600;
@@ -50,6 +54,24 @@ header {
   color: var(--muted);
   font-weight: 400;
 }
+
+/* ── Settings button ── */
+.settings-btn {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: color 0.15s, border-color 0.15s;
+  margin-left: auto;
+}
+.settings-btn:hover { color: var(--text); border-color: var(--accent); }
 
 /* ── Status bar ── */
 .status-bar {
@@ -143,12 +165,17 @@ input:checked + .slider { background: var(--accent); }
 input:checked + .slider::before { transform: translateX(18px); }
 
 /* ── Sort Now button ── */
+.btn-row {
+  display: flex;
+  gap: 8px;
+}
+
 .btn-sort {
+  flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 7px;
-  width: 100%;
   padding: 9px 0;
   background: var(--accent);
   color: #fff;
@@ -165,6 +192,13 @@ input:checked + .slider::before { transform: translateX(18px); }
 .btn-sort:hover { background: var(--accent-dk); }
 .btn-sort:active { transform: scale(0.97); }
 .btn-sort:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.btn-sort-reverse {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.btn-sort-reverse:hover { background: var(--border); }
 
 /* ── Order info ── */
 .order-info {

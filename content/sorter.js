@@ -85,7 +85,7 @@
   }
 
   // ── 4. Sort ───────────────────────────────────────────────────
-  function sortProjects(force = false) {
+  function sortProjects(force = false, reverse = false) {
     if (!sortEnabled && !force) return;
 
     const result = findCards();
@@ -96,7 +96,10 @@
 
     const { container, cards } = result;
     const items  = cards.map(el => ({ el, name: getProjectName(el) }));
-    const sorted = [...items].sort((a, b) => compareNames(a.name, b.name));
+    const sorted = [...items].sort((a, b) => {
+      const cmp = compareNames(a.name, b.name);
+      return reverse ? -cmp : cmp;
+    });
 
     const alreadySorted = items.every((item, i) => item.el === sorted[i].el);
     if (alreadySorted) {
@@ -172,13 +175,21 @@
     } else if (msg.type === "SORT_NOW") {
       sortProjects(true);
       sendResponse({ ok: true });
+    } else if (msg.type === "REVERSE_SORT") {
+      sortProjects(true, true);
+      sendResponse({ ok: true });
     }
     return true;
   });
 
   // ── 9. Init ───────────────────────────────────────────────────
-  browser.storage.local.get("sortEnabled").then(data => {
-    sortEnabled = data.sortEnabled !== false;
+  browser.storage.local.get(["sortEnabled", "defaultAutoSort"]).then(data => {
+    // If sortEnabled has never been explicitly set, fall back to defaultAutoSort preference
+    if (data.sortEnabled === undefined) {
+      sortEnabled = data.defaultAutoSort === true;
+    } else {
+      sortEnabled = data.sortEnabled === true;
+    }
     if (sortEnabled) {
       startObserver();
       watchNavigation();

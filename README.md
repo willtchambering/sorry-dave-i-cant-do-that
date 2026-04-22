@@ -9,25 +9,32 @@ Supports Firefox, Chrome, and Edge (Manifest V3).
 - **Sort 0–9 then A–Z** — digit-prefixed projects first, then alphabetical
 - **Reverse sort (Z → A)** — one-click flip
 - **Auto-sort** — automatically sort when the projects page loads
-- **Settings page** — choose your default behaviour
-- **Debug mode** — verbose console logging when troubleshooting
+- **Settings page** — with Debug Mode toggle and support link
 - **Zero tracking** — no analytics, no network requests, no external dependencies
 
 ## Installation
 
-### Firefox (temporary — for development)
+### From Release (recommended)
 
-1. Clone or download this repo
-2. Go to `about:debugging` → **This Firefox**
-3. Click **Load Temporary Add-on…**
-4. Select `manifest.json`
+1. Download the latest `.zip` from the [Releases page](https://github.com/willtchambering/claude-projects-sorter/releases)
+2. Extract it to a folder you'll keep around
+3. Follow the unpacked-install steps below for your browser
 
-### Chrome / Edge (unpacked)
+### From source (development)
 
-1. Clone or download this repo
-2. Go to `chrome://extensions` (or `edge://extensions`)
-3. Enable **Developer mode**
-4. Click **Load unpacked** and select the project folder
+Clone this repo and use the `src/` directory directly — that's what ships.
+
+### Firefox
+
+1. Go to `about:debugging` → **This Firefox**
+2. Click **Load Temporary Add-on…**
+3. Select `src/manifest.json`
+
+### Chrome / Edge
+
+1. Go to `chrome://extensions` (or `edge://extensions`)
+2. Enable **Developer mode**
+3. Click **Load unpacked** and select the `src/` folder
 
 ## Usage
 
@@ -36,27 +43,34 @@ Supports Firefox, Chrome, and Edge (Manifest V3).
 3. Use **A → Z** or **Z → A** to sort once, or toggle **Auto-sort** to sort on every page load
 4. Click the ⚙ gear icon to access Settings
 
-## Development
-
-The project is plain HTML/CSS/JS — no build step, no dependencies.
+## Repository Structure
 
 ```
 claude-projects-sorter/
-├── manifest.json         # Manifest V3
-├── content/sorter.js     # Runs on claude.ai — finds and sorts project cards
-├── popup/                # Toolbar popup UI
-├── settings/             # Settings page
-└── icons/                # Extension icons
+├── src/                    # Extension source — this is what gets packaged
+│   ├── manifest.json
+│   ├── content/            # Content script that sorts project cards
+│   ├── popup/              # Toolbar popup UI
+│   ├── settings/           # Settings page
+│   └── icons/
+├── build.sh                # Packages src/ into a zip for store submission
+├── CHANGELOG.md
+├── LICENSE                 # MIT
+├── PRIVACY.md              # Privacy policy
+└── README.md
 ```
+
+## Building a release zip
+
+```bash
+./build.sh
+```
+
+This produces `claude-projects-sorter-vX.Y.Z.zip` (version from manifest), ready to upload to the Chrome Web Store, Firefox AMO, or Edge Add-ons.
 
 ## Privacy
 
-This extension:
-
-- **Does not** collect or transmit any data
-- **Does not** use analytics, telemetry, or tracking
-- **Only** runs on `https://claude.ai/*`
-- **Only** stores user preferences locally (sort state, debug mode)
+See [PRIVACY.md](PRIVACY.md). In short: this extension collects no data, makes no network requests, and only runs on `claude.ai`.
 
 ## License
 

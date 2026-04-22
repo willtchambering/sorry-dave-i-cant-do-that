@@ -1,0 +1,23 @@
+# Build artifacts
+*.zip
+dist/
+build/
+
+# OS junk
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# Editor / IDE
+.vscode/
+.idea/
+*.sublime-*
+
+# Node (in case you add build tools later)
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# web-ext output (if you use Mozilla's CLI)
+web-ext-artifacts/

@@ -136,8 +136,18 @@
     return;
   }
 
+  // Disable manual sort buttons while auto-sort is on (since the page
+  // will just re-sort anyway, making manual buttons meaningless)
+  function syncManualButtons(autoSortOn) {
+    sortBtn.disabled    = autoSortOn;
+    reverseBtn.disabled = autoSortOn;
+    sortBtn.title    = autoSortOn ? "Disabled while auto-sort is on" : "Sort A → Z";
+    reverseBtn.title = autoSortOn ? "Disabled while auto-sort is on" : "Sort Z → A";
+  }
+
   toggle.checked = status.enabled;
   setStatus(status.enabled ? "active" : "disabled");
+  syncManualButtons(status.enabled);
 
   const isProjectsPage = status.url?.includes("/projects");
   footer.textContent = isProjectsPage
@@ -149,6 +159,7 @@
     const enabled = toggle.checked;
     await send({ type: "SET_ENABLED", enabled });
     setStatus(enabled ? "active" : "disabled");
+    syncManualButtons(enabled);
   });
 
   // ── Sort button animation (safe, no innerHTML) ──

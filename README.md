@@ -67,3 +67,7 @@ MIT — see [LICENSE](LICENSE).
 Built by **William Totman II**.
 
 Source: [github.com/willtchambering](https://github.com/willtchambering/)
+
+## Support
+
+If you find this extension useful, you can [buy me a coffee ☕](https://buymeacoffee.com/willtchambering) — it helps keep the updates flowing.

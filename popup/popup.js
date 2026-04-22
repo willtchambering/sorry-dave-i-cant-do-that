@@ -82,6 +82,10 @@
         statusBar.classList.add("wrong-page");
         statusTxt.textContent = "Not on claude.ai";
         break;
+      case "not-projects":
+        statusBar.classList.add("wrong-page");
+        statusTxt.textContent = "Not on projects page";
+        break;
       case "unreachable":
         statusBar.classList.add("wrong-page");
         statusTxt.textContent = "Reload page to activate";
@@ -125,6 +129,19 @@
     return;
   }
 
+  // Claude.ai but not /projects? Content script is silent there (by design).
+  // Show a friendly hint without attempting to message it.
+  const isOnProjectsPath = tab?.url?.includes("/projects");
+  if (!isOnProjectsPath) {
+    setStatus("not-projects");
+    footer.textContent = "Navigate to claude.ai/projects";
+    sortBtn.disabled = true;
+    reverseBtn.disabled = true;
+    toggle.disabled = true;
+    await loadToggleFallback();
+    return;
+  }
+
   const status = await send({ type: "GET_STATUS" });
   if (!status) {
     setStatus("unreachable");
@@ -149,10 +166,7 @@
   setStatus(status.enabled ? "active" : "disabled");
   syncManualButtons(status.enabled);
 
-  const isProjectsPage = status.url?.includes("/projects");
-  footer.textContent = isProjectsPage
-    ? "Sorting on claude.ai/projects ✓"
-    : "Navigate to claude.ai/projects";
+  footer.textContent = "Sorting on claude.ai/projects ✓";
 
   // ── Toggle handler ──
   toggle.addEventListener("change", async () => {

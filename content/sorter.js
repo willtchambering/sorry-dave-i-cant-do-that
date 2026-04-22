@@ -1,17 +1,34 @@
 /**
  * Claude Projects Sorter — Content Script
  * Sorts project cards on claude.ai/projects (0–9 then A–Z)
+ *
+ * Path-gating (Option A): this script is strictly silent when the
+ * current pathname is not /projects. No observer, no retry loop, no
+ * storage reads beyond the initial path check. A full page reload
+ * re-evaluates the path.
+ *
+ * TRADEOFF: if the user navigates from another claude.ai page INTO
+ * /projects via in-SPA navigation (no reload), auto-sort will not
+ * engage until the page is reloaded.
  */
 (function () {
   "use strict";
 
-  // Cross-browser API shim (Firefox uses `browser`, Chrome/Edge use `chrome`)
+  // Cross-browser API shim
   const ext = (typeof browser !== "undefined") ? browser : chrome;
 
+  // ── Path gate ──────────────────────────────────────────────────
+  // Strict silence if not on /projects.
+  function isOnProjectsPage() {
+    return window.location.pathname === "/projects"
+        || window.location.pathname.startsWith("/projects/");
+  }
+
+  if (!isOnProjectsPage()) return;
+
+  // ── Runtime state ──────────────────────────────────────────────
   let sortEnabled = true;
-  let sortTimeout = null;
   let observer    = null;
-  // Debug flag, loaded from storage. Gate all console output behind this.
   let debugMode   = false;
 
   const log  = (...args) => { if (debugMode) console.log("[Claude Projects Sorter]", ...args); };
@@ -81,7 +98,7 @@
     const result = findCards();
     if (!result) {
       log("Cards not found yet.");
-      return;
+      return false;
     }
 
     const { container, cards } = result;
@@ -94,14 +111,36 @@
     const alreadySorted = items.every((item, i) => item.el === sorted[i].el);
     if (alreadySorted) {
       log("Already sorted.");
-      return;
+      return true;
     }
 
     sorted.forEach(({ el }) => container.appendChild(el));
     log(`Sorted ${sorted.length} projects`, debugMode ? sorted.map(i => i.name) : "");
+    return true;
   }
 
-  // ── 5. Debounce + Observer ─────────────────────────────────────
+  // ── 5. Retry-until-found (replaces triple-setTimeout) ──────────
+  // Polls until cards are found or we hit max attempts, with
+  // gentle backoff. Stops polling the moment cards appear.
+  function retrySort() {
+    const delays = [200, 400, 800, 1200, 2000]; // ~4.6s total
+    let idx = 0;
+    const attempt = () => {
+      if (sortProjects()) {
+        log("retrySort: succeeded on attempt", idx + 1);
+        return;
+      }
+      idx++;
+      if (idx < delays.length) {
+        setTimeout(attempt, delays[idx]);
+      } else {
+        log("retrySort: gave up after", delays.length, "attempts");
+      }
+    };
+    setTimeout(attempt, delays[0]);
+  }
+
+  // ── 6. Debounce ────────────────────────────────────────────────
   function debounce(fn, ms) {
     let timer;
     return function (...args) {
@@ -112,47 +151,31 @@
 
   const debouncedSort = debounce(sortProjects, 400);
 
+  // ── 7. Observer (scoped to <main>, falls back to body) ─────────
   function startObserver() {
     if (observer) return;
-    log("observer: started");
+    const target = document.querySelector("main") || document.body;
+    log("observer: starting on", target.tagName);
     observer = new MutationObserver(mutations => {
       if (mutations.some(m => m.addedNodes.length > 0)) {
         log("observer: mutation detected");
         debouncedSort();
       }
     });
-    observer.observe(document.body, { childList: true, subtree: true });
+    observer.observe(target, { childList: true, subtree: true });
   }
 
   function stopObserver() {
     if (observer) { observer.disconnect(); observer = null; log("observer: stopped"); }
   }
 
-  // ── 6. SPA navigation ──────────────────────────────────────────
-  function watchNavigation() {
-    log("navigation watcher: installed");
-    const wrap = orig => function (...args) {
-      orig.apply(this, args);
-      log("navigation: pushState/replaceState");
-      setTimeout(debouncedSort, 600);
-    };
-    history.pushState    = wrap(history.pushState.bind(history));
-    history.replaceState = wrap(history.replaceState.bind(history));
-    window.addEventListener("popstate", () => {
-      log("navigation: popstate");
-      setTimeout(debouncedSort, 600);
-    });
-  }
-
-  // ── 7. Message bridge ──────────────────────────────────────────
+  // ── 8. Message bridge ──────────────────────────────────────────
   // Validate every incoming message: type must be a known string,
   // and only accept messages from our own extension.
   const VALID_TYPES = new Set(["GET_STATUS", "SET_ENABLED", "SORT_NOW", "REVERSE_SORT", "SET_DEBUG"]);
 
   ext.runtime.onMessage.addListener((msg, sender, sendResponse) => {
-    // Reject messages not from our own extension
     if (sender.id !== ext.runtime.id) { warn("rejected message from", sender.id); return false; }
-    // Reject malformed messages
     if (!msg || typeof msg !== "object" || !VALID_TYPES.has(msg.type)) {
       warn("rejected malformed message:", msg);
       return false;
@@ -175,28 +198,24 @@
       sendResponse({ ok: true });
     } else if (msg.type === "SET_DEBUG") {
       debugMode = msg.enabled === true;
-      // Always emit this line unconditionally so user can confirm toggle worked
       console.log("[Claude Projects Sorter] debug mode:", debugMode ? "ON" : "OFF");
       sendResponse({ ok: true });
     }
     return true;
   });
 
-  // ── 8. Init ────────────────────────────────────────────────────
+  // ── 9. Init ────────────────────────────────────────────────────
   ext.storage.local.get(["sortEnabled", "debugMode"]).then(data => {
-    debugMode = data.debugMode === true;
+    debugMode   = data.debugMode === true;
     sortEnabled = data.sortEnabled === true;
-    log("init — sortEnabled:", sortEnabled, "debugMode:", debugMode);
+    log("init — path:", window.location.pathname, "| sortEnabled:", sortEnabled, "| debugMode:", debugMode);
 
     // One-time cleanup of deprecated preference (removed in 1.2.1)
     ext.storage.local.remove("defaultAutoSort").catch(() => {});
 
     if (sortEnabled) {
       startObserver();
-      watchNavigation();
-      setTimeout(sortProjects, 800);
-      setTimeout(sortProjects, 2000);
-      setTimeout(sortProjects, 4000);
+      retrySort();
     }
   });
 })();

@@ -1,0 +1,40 @@
+{
+  "manifest_version": 2,
+  "name": "Claude Projects Sorter",
+  "version": "1.0.0",
+  "description": "Automatically sorts Claude.ai projects alphabetically (0-9 then A-Z).",
+  "author": "Claude Projects Sorter",
+
+  "icons": {
+    "48": "icons/icon48.png",
+    "96": "icons/icon96.png"
+  },
+
+  "browser_action": {
+    "default_icon": {
+      "48": "icons/icon48.png"
+    },
+    "default_title": "Claude Projects Sorter",
+    "default_popup": "popup/popup.html"
+  },
+
+  "content_scripts": [
+    {
+      "matches": ["https://claude.ai/*"],
+      "js": ["content/sorter.js"],
+      "run_at": "document_idle"
+    }
+  ],
+
+  "permissions": [
+    "storage",
+    "activeTab"
+  ],
+
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "claude-projects-sorter@extension",
+      "strict_min_version": "109.0"
+    }
+  }
+}

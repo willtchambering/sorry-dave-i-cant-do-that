@@ -74,6 +74,8 @@ header {
   transform: translateY(-1px);
 }
 
+.debug-badge[hidden] { display: none; }
+
 .subtitle {
   font-size: 11px;
   color: var(--muted);

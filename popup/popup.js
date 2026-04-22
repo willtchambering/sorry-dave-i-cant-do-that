@@ -16,6 +16,10 @@
   } catch (_) { /* ignore */ }
   dlog("popup opened");
 
+  // Show debug badge if debug mode is on
+  const debugBadge = document.getElementById("debugBadge");
+  if (debugBadge) debugBadge.hidden = !debugMode;
+
   const toggle      = document.getElementById("toggleSwitch");
   const sortBtn     = document.getElementById("sortNowBtn");
   const reverseBtn  = document.getElementById("reverseSortBtn");

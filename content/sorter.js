@@ -85,8 +85,8 @@
   }
 
   // ── 4. Sort ───────────────────────────────────────────────────
-  function sortProjects() {
-    if (!sortEnabled) return;
+  function sortProjects(force = false) {
+    if (!sortEnabled && !force) return;
 
     const result = findCards();
     if (!result) {
@@ -170,7 +170,7 @@
       else stopObserver();
       sendResponse({ ok: true });
     } else if (msg.type === "SORT_NOW") {
-      sortProjects();
+      sortProjects(true);
       sendResponse({ ok: true });
     }
     return true;

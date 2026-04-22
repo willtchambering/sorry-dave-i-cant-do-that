@@ -4,6 +4,18 @@
   // Cross-browser API shim
   const ext = (typeof browser !== "undefined") ? browser : chrome;
 
+  // Debug logging (gated behind storage.debugMode)
+  let debugMode = false;
+  const dlog  = (...a) => { if (debugMode) console.log("[Claude Projects Sorter:popup]", ...a); };
+  const dwarn = (...a) => { if (debugMode) console.warn("[Claude Projects Sorter:popup]", ...a); };
+
+  // Read debug flag before anything else
+  try {
+    const d = await ext.storage.local.get("debugMode");
+    debugMode = d.debugMode === true;
+  } catch (_) { /* ignore */ }
+  dlog("popup opened");
+
   const toggle      = document.getElementById("toggleSwitch");
   const sortBtn     = document.getElementById("sortNowBtn");
   const reverseBtn  = document.getElementById("reverseSortBtn");
@@ -83,9 +95,13 @@
   const isClaudePage = tab?.url?.startsWith("https://claude.ai/");
 
   async function send(msg) {
+    dlog("→ send", msg.type);
     try {
-      return await ext.tabs.sendMessage(tab.id, msg);
+      const r = await ext.tabs.sendMessage(tab.id, msg);
+      dlog("← response", r);
+      return r;
     } catch (e) {
+      dwarn("could not reach content script:", e.message || e);
       return null;
     }
   }

@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0] - 2026-04-17
+
+### Added
+- **Debug Mode** toggle in Settings (new "Developer" section)
+  - Gates all verbose console logging in popup and content script
+  - Changes take effect immediately — no page reload required
+  - Additional log points for observer mutations, navigation events, and message handling
+- Orange **DEBUG** badge appears next to the Settings title when debug mode is on
+- `host_permissions: https://claude.ai/*` in manifest (enables settings page to broadcast debug state to open claude.ai tabs)
+
+### Changed
+- All existing console logging now gated by Debug Mode (was previously always-on)
+- Popup logging also gated by Debug Mode
+
 ## [1.2.1] - 2026-04-17
 
 ### Removed

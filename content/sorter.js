@@ -114,26 +114,34 @@
 
   function startObserver() {
     if (observer) return;
+    log("observer: started");
     observer = new MutationObserver(mutations => {
-      // Only react to structural changes, not attribute/text mutations
-      if (mutations.some(m => m.addedNodes.length > 0)) debouncedSort();
+      if (mutations.some(m => m.addedNodes.length > 0)) {
+        log("observer: mutation detected");
+        debouncedSort();
+      }
     });
     observer.observe(document.body, { childList: true, subtree: true });
   }
 
   function stopObserver() {
-    if (observer) { observer.disconnect(); observer = null; }
+    if (observer) { observer.disconnect(); observer = null; log("observer: stopped"); }
   }
 
   // ── 6. SPA navigation ──────────────────────────────────────────
   function watchNavigation() {
+    log("navigation watcher: installed");
     const wrap = orig => function (...args) {
       orig.apply(this, args);
+      log("navigation: pushState/replaceState");
       setTimeout(debouncedSort, 600);
     };
     history.pushState    = wrap(history.pushState.bind(history));
     history.replaceState = wrap(history.replaceState.bind(history));
-    window.addEventListener("popstate", () => setTimeout(debouncedSort, 600));
+    window.addEventListener("popstate", () => {
+      log("navigation: popstate");
+      setTimeout(debouncedSort, 600);
+    });
   }
 
   // ── 7. Message bridge ──────────────────────────────────────────
@@ -143,9 +151,13 @@
 
   ext.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     // Reject messages not from our own extension
-    if (sender.id !== ext.runtime.id) return false;
+    if (sender.id !== ext.runtime.id) { warn("rejected message from", sender.id); return false; }
     // Reject malformed messages
-    if (!msg || typeof msg !== "object" || !VALID_TYPES.has(msg.type)) return false;
+    if (!msg || typeof msg !== "object" || !VALID_TYPES.has(msg.type)) {
+      warn("rejected malformed message:", msg);
+      return false;
+    }
+    log("message received:", msg.type);
 
     if (msg.type === "GET_STATUS") {
       sendResponse({ enabled: sortEnabled, url: window.location.href });
@@ -163,6 +175,8 @@
       sendResponse({ ok: true });
     } else if (msg.type === "SET_DEBUG") {
       debugMode = msg.enabled === true;
+      // Always emit this line unconditionally so user can confirm toggle worked
+      console.log("[Claude Projects Sorter] debug mode:", debugMode ? "ON" : "OFF");
       sendResponse({ ok: true });
     }
     return true;
@@ -172,6 +186,7 @@
   ext.storage.local.get(["sortEnabled", "debugMode"]).then(data => {
     debugMode = data.debugMode === true;
     sortEnabled = data.sortEnabled === true;
+    log("init — sortEnabled:", sortEnabled, "debugMode:", debugMode);
 
     // One-time cleanup of deprecated preference (removed in 1.2.1)
     ext.storage.local.remove("defaultAutoSort").catch(() => {});

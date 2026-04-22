@@ -1,16 +1,16 @@
 {
-  "manifest_version": 2,
+  "manifest_version": 3,
   "name": "Claude Projects Sorter",
-  "version": "1.0.0",
-  "description": "Automatically sorts Claude.ai projects alphabetically (0-9 then A-Z).",
-  "author": "Claude Projects Sorter",
+  "version": "1.2.1",
+  "description": "Sorts Claude.ai projects alphabetically (0-9 then A-Z) with reverse sort support.",
+  "author": "William Totman II",
 
   "icons": {
     "48": "icons/icon48.png",
     "96": "icons/icon96.png"
   },
 
-  "browser_action": {
+  "action": {
     "default_icon": {
       "48": "icons/icon48.png"
     },
@@ -27,7 +27,10 @@
   ],
 
   "web_accessible_resources": [
-    "settings/settings.html"
+    {
+      "resources": ["settings/settings.html"],
+      "matches": ["https://claude.ai/*"]
+    }
   ],
 
   "permissions": [
@@ -37,8 +40,8 @@
 
   "browser_specific_settings": {
     "gecko": {
-      "id": "claude-projects-sorter@extension",
-      "strict_min_version": "109.0"
+      "id": "claude-projects-sorter@wtotman",
+      "strict_min_version": "115.0"
     }
   }
 }

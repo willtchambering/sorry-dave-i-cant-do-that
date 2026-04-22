@@ -1,23 +1,23 @@
 /**
- * Claude Projects Sorter - Content Script v3
+ * Claude Projects Sorter — Content Script
  * Sorts project cards on claude.ai/projects (0–9 then A–Z)
- *
- * DOM structure (confirmed from live page):
- *
- *   div.grid.gap-3.md:grid-cols-2   ← CONTAINER (the grid)
- *     div.h-full                    ← CARD WRAPPER  (what we move)
- *       div.relative.group.h-full
- *         a[href="/project/..."]    ← link
- *           div.font-base-bold.truncate  ← PROJECT NAME
  */
 (function () {
   "use strict";
 
-  let sortEnabled = true;
-  let observer    = null;
-  let sortTimeout = null;
+  // Cross-browser API shim (Firefox uses `browser`, Chrome/Edge use `chrome`)
+  const ext = (typeof browser !== "undefined") ? browser : chrome;
 
-  // ── 1. Comparator (0-9 before A-Z) ───────────────────────────
+  let sortEnabled = true;
+  let sortTimeout = null;
+  let observer    = null;
+  // Debug flag, loaded from storage. Gate all console output behind this.
+  let debugMode   = false;
+
+  const log  = (...args) => { if (debugMode) console.log("[Claude Projects Sorter]", ...args); };
+  const warn = (...args) => { if (debugMode) console.warn("[Claude Projects Sorter]", ...args); };
+
+  // ── 1. Comparator (0-9 before A-Z) ─────────────────────────────
   function compareNames(a, b) {
     const an = a.trim().toLowerCase();
     const bn = b.trim().toLowerCase();
@@ -28,27 +28,20 @@
     return an.localeCompare(bn, undefined, { numeric: true, sensitivity: "base" });
   }
 
-  // ── 2. Find the grid container and card wrappers ──────────────
+  // ── 2. Find the grid container and card wrappers ───────────────
   function findCards() {
-    // The grid has class "grid" and contains the project cards
-    // Each card link has data-dd-action-name="project-cell"
     const links = Array.from(
       document.querySelectorAll('a[data-dd-action-name="project-cell"]')
     );
-
     if (links.length === 0) return null;
 
-    // Each card wrapper is two levels up: a → div.relative.group → div.h-full
-    // That div.h-full is a direct child of the grid container.
     const cards   = [];
     let container = null;
 
     for (const link of links) {
-      // Walk up until we find the direct child of the grid
       let el = link;
       while (el && el.parentElement) {
         const parent = el.parentElement;
-        // The grid container has "grid" in its classList
         if (parent.classList.contains("grid")) {
           container = parent;
           cards.push(el);
@@ -59,17 +52,14 @@
     }
 
     if (!container || cards.length < 2) return null;
-
     return { container, cards };
   }
 
-  // ── 3. Extract project name ───────────────────────────────────
+  // ── 3. Extract project name ────────────────────────────────────
   function getProjectName(card) {
-    // Confirmed selector from live DOM
-    const nameEl = card.querySelector('.font-base-bold.truncate');
+    const nameEl = card.querySelector(".font-base-bold.truncate");
     if (nameEl) return nameEl.textContent.trim();
 
-    // Fallback: grab text from the project link, skip date text
     const link = card.querySelector('a[data-dd-action-name="project-cell"]');
     if (!link) return card.textContent.trim();
 
@@ -84,13 +74,13 @@
     return texts.length ? texts.reduce((a, b) => b.length > a.length ? b : a) : link.textContent.trim();
   }
 
-  // ── 4. Sort ───────────────────────────────────────────────────
+  // ── 4. Sort ────────────────────────────────────────────────────
   function sortProjects(force = false, reverse = false) {
     if (!sortEnabled && !force) return;
 
     const result = findCards();
     if (!result) {
-      console.log("[Claude Projects Sorter] Cards not found yet.");
+      log("Cards not found yet.");
       return;
     }
 
@@ -103,36 +93,20 @@
 
     const alreadySorted = items.every((item, i) => item.el === sorted[i].el);
     if (alreadySorted) {
-      console.log("[Claude Projects Sorter] Already sorted.");
+      log("Already sorted.");
       return;
     }
 
     sorted.forEach(({ el }) => container.appendChild(el));
-
-    console.log(
-      `[Claude Projects Sorter] Sorted ${sorted.length} projects:`,
-      sorted.map(i => `"${i.name}"`).join(", ")
-    );
+    log(`Sorted ${sorted.length} projects`, debugMode ? sorted.map(i => i.name) : "");
   }
 
-  // ── 5. Diagnostic ─────────────────────────────────────────────
-  window.__claudeSorterDiag = function () {
-    console.log("=== Claude Projects Sorter Diagnostic ===");
-    const links = Array.from(document.querySelectorAll('a[data-dd-action-name="project-cell"]'));
-    console.log(`Project links found: ${links.length}`);
-    const result = findCards();
-    if (!result) { console.warn("findCards() → null"); return; }
-    const { container, cards } = result;
-    console.log("Container:", container.className.slice(0, 80));
-    cards.forEach((c, i) => console.log(`  card[${i}]: "${getProjectName(c)}"`));
-    console.log("=========================================");
-  };
-
-  // ── 6. Debounce + Observer ────────────────────────────────────
+  // ── 5. Debounce + Observer ─────────────────────────────────────
   function debounce(fn, ms) {
+    let timer;
     return function (...args) {
-      clearTimeout(sortTimeout);
-      sortTimeout = setTimeout(() => fn.apply(this, args), ms);
+      clearTimeout(timer);
+      timer = setTimeout(() => fn.apply(this, args), ms);
     };
   }
 
@@ -141,8 +115,8 @@
   function startObserver() {
     if (observer) return;
     observer = new MutationObserver(mutations => {
-      if (mutations.some(m => m.type === "childList" && m.addedNodes.length > 0))
-        debouncedSort();
+      // Only react to structural changes, not attribute/text mutations
+      if (mutations.some(m => m.addedNodes.length > 0)) debouncedSort();
     });
     observer.observe(document.body, { childList: true, subtree: true });
   }
@@ -151,7 +125,7 @@
     if (observer) { observer.disconnect(); observer = null; }
   }
 
-  // ── 7. SPA navigation ─────────────────────────────────────────
+  // ── 6. SPA navigation ──────────────────────────────────────────
   function watchNavigation() {
     const wrap = orig => function (...args) {
       orig.apply(this, args);
@@ -162,34 +136,46 @@
     window.addEventListener("popstate", () => setTimeout(debouncedSort, 600));
   }
 
-  // ── 8. Message bridge ─────────────────────────────────────────
-  browser.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
+  // ── 7. Message bridge ──────────────────────────────────────────
+  // Validate every incoming message: type must be a known string,
+  // and only accept messages from our own extension.
+  const VALID_TYPES = new Set(["GET_STATUS", "SET_ENABLED", "SORT_NOW", "REVERSE_SORT", "SET_DEBUG"]);
+
+  ext.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+    // Reject messages not from our own extension
+    if (sender.id !== ext.runtime.id) return false;
+    // Reject malformed messages
+    if (!msg || typeof msg !== "object" || !VALID_TYPES.has(msg.type)) return false;
+
     if (msg.type === "GET_STATUS") {
       sendResponse({ enabled: sortEnabled, url: window.location.href });
     } else if (msg.type === "SET_ENABLED") {
-      sortEnabled = msg.enabled;
-      browser.storage.local.set({ sortEnabled });
+      sortEnabled = msg.enabled === true;
+      ext.storage.local.set({ sortEnabled });
       if (sortEnabled) { startObserver(); sortProjects(); }
       else stopObserver();
       sendResponse({ ok: true });
     } else if (msg.type === "SORT_NOW") {
-      sortProjects(true);
+      sortProjects(true, false);
       sendResponse({ ok: true });
     } else if (msg.type === "REVERSE_SORT") {
       sortProjects(true, true);
+      sendResponse({ ok: true });
+    } else if (msg.type === "SET_DEBUG") {
+      debugMode = msg.enabled === true;
       sendResponse({ ok: true });
     }
     return true;
   });
 
-  // ── 9. Init ───────────────────────────────────────────────────
-  browser.storage.local.get(["sortEnabled", "defaultAutoSort"]).then(data => {
-    // If sortEnabled has never been explicitly set, fall back to defaultAutoSort preference
-    if (data.sortEnabled === undefined) {
-      sortEnabled = data.defaultAutoSort === true;
-    } else {
-      sortEnabled = data.sortEnabled === true;
-    }
+  // ── 8. Init ────────────────────────────────────────────────────
+  ext.storage.local.get(["sortEnabled", "debugMode"]).then(data => {
+    debugMode = data.debugMode === true;
+    sortEnabled = data.sortEnabled === true;
+
+    // One-time cleanup of deprecated preference (removed in 1.2.1)
+    ext.storage.local.remove("defaultAutoSort").catch(() => {});
+
     if (sortEnabled) {
       startObserver();
       watchNavigation();

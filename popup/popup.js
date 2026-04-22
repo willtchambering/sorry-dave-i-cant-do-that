@@ -1,19 +1,60 @@
 (async () => {
-  const toggle    = document.getElementById("toggleSwitch");
-  const sortBtn    = document.getElementById("sortNowBtn");
-  const reverseBtn = document.getElementById("reverseSortBtn");
-  const statusBar = document.getElementById("statusBar");
-  const statusDot = document.getElementById("statusDot");
-  const statusTxt = document.getElementById("statusText");
-  const footer    = document.getElementById("footerNote");
+  "use strict";
+
+  // Cross-browser API shim
+  const ext = (typeof browser !== "undefined") ? browser : chrome;
+
+  const toggle      = document.getElementById("toggleSwitch");
+  const sortBtn     = document.getElementById("sortNowBtn");
+  const reverseBtn  = document.getElementById("reverseSortBtn");
+  const statusBar   = document.getElementById("statusBar");
+  const statusTxt   = document.getElementById("statusText");
+  const footer      = document.getElementById("footerNote");
   const settingsBtn = document.getElementById("settingsBtn");
 
-  // Open settings page
+  // ── SVG icons built as DOM nodes (never innerHTML user-influenced data) ──
+  function makeIcon(paths) {
+    const svgNS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(svgNS, "svg");
+    svg.setAttribute("width", "16");
+    svg.setAttribute("height", "16");
+    svg.setAttribute("viewBox", "0 0 16 16");
+    svg.setAttribute("fill", "none");
+    paths.forEach(d => {
+      const p = document.createElementNS(svgNS, "path");
+      p.setAttribute("d", d);
+      p.setAttribute("stroke", "currentColor");
+      p.setAttribute("stroke-width", "1.8");
+      p.setAttribute("stroke-linecap", "round");
+      p.setAttribute("stroke-linejoin", "round");
+      svg.appendChild(p);
+    });
+    return svg;
+  }
+
+  const ICON_AZ_PATHS = [
+    "M2 4h12M2 8h8M2 12h10",
+    "M12 10l2 2-2 2"
+  ];
+  const ICON_ZA_PATHS = [
+    "M2 4h12M2 8h8M2 12h10",
+    "M14 10l-2 2 2 2"
+  ];
+
+  // Rebuild a button's inner content from trusted values only
+  function renderBtn(btn, iconPaths, label) {
+    btn.textContent = ""; // clear
+    btn.appendChild(makeIcon(iconPaths));
+    btn.appendChild(document.createTextNode(" " + label));
+  }
+
+  // ── Settings button ──
   settingsBtn.addEventListener("click", () => {
-    browser.tabs.create({ url: browser.runtime.getURL("settings/settings.html") });
+    ext.tabs.create({ url: ext.runtime.getURL("settings/settings.html") });
     window.close();
   });
 
+  // ── Status UI ──
   function setStatus(state) {
     statusBar.className = "status-bar";
     switch (state) {
@@ -21,9 +62,13 @@
         statusBar.classList.add("active");
         statusTxt.textContent = "Active on this page";
         break;
-      case "wrong-page":
+      case "not-claude":
         statusBar.classList.add("wrong-page");
-        statusTxt.textContent = "Not on claude.ai/projects";
+        statusTxt.textContent = "Not on claude.ai";
+        break;
+      case "unreachable":
+        statusBar.classList.add("wrong-page");
+        statusTxt.textContent = "Reload page to activate";
         break;
       case "disabled":
         statusTxt.textContent = "Auto-sort disabled";
@@ -33,93 +78,79 @@
     }
   }
 
-  // Query the active tab
-  let [tab] = await browser.tabs.query({ active: true, currentWindow: true });
-  const isClaudePage = tab?.url?.includes("claude.ai");
+  // ── Tab + content script communication ──
+  const [tab] = await ext.tabs.query({ active: true, currentWindow: true });
+  const isClaudePage = tab?.url?.startsWith("https://claude.ai/");
 
-  if (!isClaudePage) {
-    setStatus("wrong-page");
-    footer.textContent = "Open claude.ai/projects to use";
-    sortBtn.disabled = true;
-    reverseBtn.disabled = true;
-    toggle.disabled = true;
-
-    // Still load saved pref
-    const data = await browser.storage.local.get(["sortEnabled", "defaultAutoSort"]);
-    toggle.checked = data.sortEnabled !== undefined ? data.sortEnabled === true : data.defaultAutoSort === true;
-    return;
-  }
-
-  // Communicate with content script
   async function send(msg) {
     try {
-      return await browser.tabs.sendMessage(tab.id, msg);
+      return await ext.tabs.sendMessage(tab.id, msg);
     } catch (e) {
-      console.warn("[Popup] Could not reach content script:", e);
       return null;
     }
   }
 
-  // Get current status
-  const status = await send({ type: "GET_STATUS" });
+  async function loadToggleFallback() {
+    const data = await ext.storage.local.get("sortEnabled");
+    toggle.checked = data.sortEnabled === true;
+  }
 
+  if (!isClaudePage) {
+    setStatus("not-claude");
+    footer.textContent = "Open claude.ai/projects to use";
+    sortBtn.disabled = true;
+    reverseBtn.disabled = true;
+    toggle.disabled = true;
+    await loadToggleFallback();
+    return;
+  }
+
+  const status = await send({ type: "GET_STATUS" });
   if (!status) {
-    setStatus("wrong-page");
+    setStatus("unreachable");
     footer.textContent = "Reload the page to activate";
     sortBtn.disabled = true;
     reverseBtn.disabled = true;
     toggle.disabled = true;
-
-    const data = await browser.storage.local.get(["sortEnabled", "defaultAutoSort"]);
-    toggle.checked = data.sortEnabled !== undefined ? data.sortEnabled === true : data.defaultAutoSort === true;
+    await loadToggleFallback();
     return;
   }
 
   toggle.checked = status.enabled;
   setStatus(status.enabled ? "active" : "disabled");
 
-  const isProjectsPage = status.url?.includes("/projects") ||
-                         status.url === "https://claude.ai/";
-  if (!isProjectsPage) {
-    footer.textContent = "Navigate to claude.ai/projects";
-  } else {
-    footer.textContent = "Sorting on claude.ai/projects ✓";
-  }
+  const isProjectsPage = status.url?.includes("/projects");
+  footer.textContent = isProjectsPage
+    ? "Sorting on claude.ai/projects ✓"
+    : "Navigate to claude.ai/projects";
 
-  // Toggle handler
+  // ── Toggle handler ──
   toggle.addEventListener("change", async () => {
     const enabled = toggle.checked;
     await send({ type: "SET_ENABLED", enabled });
     setStatus(enabled ? "active" : "disabled");
   });
 
-  // Helper to animate a button during sort
-  function animateBtn(btn, label, icon) {
+  // ── Sort button animation (safe, no innerHTML) ──
+  function animateBtn(btn, iconPaths, label) {
+    const prevDisabled = btn.disabled;
     btn.textContent = "Sorting…";
     btn.disabled = true;
     setTimeout(() => {
-      btn.innerHTML = `${icon} ${label}`;
-      btn.disabled = false;
+      // Guard: popup may have closed; do nothing if button no longer in DOM
+      if (!btn.isConnected) return;
+      renderBtn(btn, iconPaths, label);
+      btn.disabled = prevDisabled;
     }, 600);
   }
 
-  const iconAZ = `<svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-    <path d="M2 4h12M2 8h8M2 12h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-    <path d="M12 10l2 2-2 2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-  </svg>`;
-
-  const iconZA = `<svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-    <path d="M2 4h12M2 8h8M2 12h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-    <path d="M14 10l-2 2 2 2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-  </svg>`;
-
   sortBtn.addEventListener("click", async () => {
     await send({ type: "SORT_NOW" });
-    animateBtn(sortBtn, "A → Z", iconAZ);
+    animateBtn(sortBtn, ICON_AZ_PATHS, "A → Z");
   });
 
   reverseBtn.addEventListener("click", async () => {
     await send({ type: "REVERSE_SORT" });
-    animateBtn(reverseBtn, "Z → A", iconZA);
+    animateBtn(reverseBtn, ICON_ZA_PATHS, "Z → A");
   });
 })();

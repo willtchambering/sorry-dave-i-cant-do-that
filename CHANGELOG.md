@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.1] - 2026-04-17
+
+### Changed
+- Popup status messages reworded for clarity and parallel phrasing:
+  - "Active on this page" → **"Auto-Sort On"**
+  - "Auto-sort disabled" → **"Auto-Sort Off"**
+- Popup footer is now context-aware:
+  - Auto-sort on → "Sorting on claude.ai/projects"
+  - Auto-sort off → "Manual sort available"
+- Popup's `/projects` path check tightened — now uses `URL.pathname` with `startsWith` instead of substring `includes`, so it won't be fooled by URLs with `/projects` elsewhere in the string (e.g. query params).
+
+### Removed
+- Dead `.status-bar.inactive` CSS class (never applied in JS).
+
 ## [1.4.0] - 2026-04-17
 
 ### Changed — Robustness pass

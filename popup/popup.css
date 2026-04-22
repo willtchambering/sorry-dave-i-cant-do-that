@@ -104,7 +104,6 @@ header {
 }
 
 .status-bar.active { color: var(--green); }
-.status-bar.inactive { color: var(--muted); }
 .status-bar.wrong-page { color: #e8a44a; }
 
 .dot {

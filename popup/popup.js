@@ -76,7 +76,7 @@
     switch (state) {
       case "active":
         statusBar.classList.add("active");
-        statusTxt.textContent = "Active on this page";
+        statusTxt.textContent = "Auto-Sort On";
         break;
       case "not-claude":
         statusBar.classList.add("wrong-page");
@@ -91,7 +91,7 @@
         statusTxt.textContent = "Reload page to activate";
         break;
       case "disabled":
-        statusTxt.textContent = "Auto-sort disabled";
+        statusTxt.textContent = "Auto-Sort Off";
         break;
       default:
         statusTxt.textContent = "Checking…";
@@ -131,7 +131,9 @@
 
   // Claude.ai but not /projects? Content script is silent there (by design).
   // Show a friendly hint without attempting to message it.
-  const isOnProjectsPath = tab?.url?.includes("/projects");
+  let pathname = "";
+  try { pathname = new URL(tab.url).pathname; } catch (_) {}
+  const isOnProjectsPath = pathname === "/projects" || pathname.startsWith("/projects/");
   if (!isOnProjectsPath) {
     setStatus("not-projects");
     footer.textContent = "Navigate to claude.ai/projects";
@@ -166,7 +168,9 @@
   setStatus(status.enabled ? "active" : "disabled");
   syncManualButtons(status.enabled);
 
-  footer.textContent = "Sorting on claude.ai/projects ✓";
+  footer.textContent = status.enabled
+    ? "Sorting on claude.ai/projects"
+    : "Manual sort available";
 
   // ── Toggle handler ──
   toggle.addEventListener("change", async () => {
@@ -174,6 +178,9 @@
     await send({ type: "SET_ENABLED", enabled });
     setStatus(enabled ? "active" : "disabled");
     syncManualButtons(enabled);
+    footer.textContent = enabled
+      ? "Sorting on claude.ai/projects"
+      : "Manual sort available";
   });
 
   // ── Sort button animation (safe, no innerHTML) ──

@@ -1,21 +1,27 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap");
 
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
 
 :root {
-  --bg:        #1a1714;
-  --surface:   #252119;
-  --border:    #38342e;
-  --accent:    #D97757;
+  --bg: #1a1714;
+  --surface: #252119;
+  --border: #38342e;
+  --accent: #d97757;
   --accent-dk: #c4623e;
-  --text:      #f0ece6;
-  --muted:     #8a8070;
-  --green:     #6dcc8a;
-  --radius:    10px;
+  --text: #f0ece6;
+  --muted: #8a8070;
+  --green: #6dcc8a;
+  --radius: 10px;
 }
 
 body {
-  font-family: 'DM Sans', sans-serif;
+  font-family: "DM Sans", sans-serif;
   background: var(--bg);
   color: var(--text);
   width: 280px;
@@ -48,10 +54,15 @@ header {
   justify-content: center;
   color: var(--muted);
   cursor: pointer;
-  transition: color 0.15s, border-color 0.15s;
+  transition:
+    color 0.15s,
+    border-color 0.15s;
   flex-shrink: 0;
 }
-.back-btn:hover { color: var(--text); border-color: var(--accent); }
+.back-btn:hover {
+  color: var(--text);
+  border-color: var(--accent);
+}
 
 .title-block h1 {
   font-size: 15px;
@@ -74,7 +85,9 @@ header {
   transform: translateY(-1px);
 }
 
-.debug-badge[hidden] { display: none; }
+.debug-badge[hidden] {
+  display: none;
+}
 
 .subtitle {
   font-size: 11px;
@@ -129,7 +142,11 @@ header {
   flex-shrink: 0;
 }
 
-.switch input { opacity: 0; width: 0; height: 0; }
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
 
 .slider {
   position: absolute;
@@ -141,7 +158,7 @@ header {
 }
 
 .slider::before {
-  content: '';
+  content: "";
   position: absolute;
   width: 16px;
   height: 16px;
@@ -152,11 +169,18 @@ header {
   transition: transform 0.2s;
 }
 
-input:checked + .slider { background: var(--accent); }
-input:checked + .slider::before { transform: translateX(18px); }
+input:checked + .slider {
+  background: var(--accent);
+}
+input:checked + .slider::before {
+  transform: translateX(18px);
+}
 
 /* ── About card ── */
-.about-card { padding: 0; overflow: hidden; }
+.about-card {
+  padding: 0;
+  overflow: hidden;
+}
 
 .about-row {
   display: flex;
@@ -188,7 +212,9 @@ input:checked + .slider::before { transform: translateX(18px); }
   gap: 4px;
   transition: color 0.15s;
 }
-.about-link:hover { color: var(--accent-dk); }
+.about-link:hover {
+  color: var(--accent-dk);
+}
 
 .divider {
   height: 1px;
@@ -197,30 +223,16 @@ input:checked + .slider::before { transform: translateX(18px); }
 }
 
 /* ── Buy Me a Coffee button ── */
-.bmac-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  text-decoration: none;
-  background: #FFDD00;
-  color: #0D0C22;
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  padding: 10px 14px;
-  border-radius: 8px;
-  border: 1px solid #e6c800;
-  transition: transform 0.1s ease, box-shadow 0.15s ease;
-  letter-spacing: 0.1px;
-}
+/* ── Handled by inline HTML ── */
 
 .bmac-btn:hover {
   box-shadow: 0 4px 12px rgba(255, 221, 0, 0.25);
   transform: translateY(-1px);
 }
 
-.bmac-btn:active { transform: translateY(0); }
+.bmac-btn:active {
+  transform: translateY(0);
+}
 
 /* ── Copyright ── */
 .copyright {

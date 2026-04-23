@@ -1,6 +1,6 @@
 # Privacy Policy
 
-**Extension:** Claude Projects Sorter
+**Extension:** Sorry Dave I Can't Do That
 **Author:** William Totman II
 **Last updated:** 2026-04-17
 
@@ -32,14 +32,14 @@ The project names are used **only** to determine sort order and are never sent a
 
 ## Third-party services
 
-None. The extension contains no third-party libraries, trackers, or analytics SDKs. The optional "Buy me a coffee" link in Settings opens the external buymeacoffee.com page in a new tab; following that link is entirely voluntary and governed by Buy Me a Coffee's own privacy policy.
+None. The extension contains no third-party libraries, trackers, or analytics SDKs. The optional "Keep Me Connected to Coffee" link in Settings opens the external buymeacoffee.com page in a new tab; following that link is entirely voluntary and governed by Buy Me a Coffee's own privacy policy.
 
 ## Permissions explained
 
-| Permission | Why it's needed |
-|---|---|
-| `storage` | To save your toggle preferences locally |
-| `activeTab` | To communicate with the active Claude.ai tab when you click the extension icon |
+| Permission                              | Why it's needed                                                                                        |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `storage`                               | To save your toggle preferences locally                                                                |
+| `activeTab`                             | To communicate with the active Claude.ai tab when you click the extension icon                         |
 | `host_permissions: https://claude.ai/*` | To run the sorting content script on Claude.ai and broadcast debug-mode changes to open Claude.ai tabs |
 
 ## Contact

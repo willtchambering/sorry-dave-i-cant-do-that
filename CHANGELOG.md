@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+
+## [1.5.1] - 2026-04-17
+
+### Changed
+- Project name - from "Claude Project Sorter" to "Sorry Dave I Can't Do That"
+- `author` field updated to "William G. Totman II"
+
+
 ## [1.5.1] - 2026-04-17
 
 ### Added
@@ -14,11 +22,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `PRIVACY.md` — formal privacy policy (required by Chrome Web Store).
 - `.gitignore` for common build artifacts and OS junk.
 
+
 ## [1.5.0] - 2026-04-17
 
 ### Added
 - **Support section** in Settings with a "Buy me a coffee" button linking to [buymeacoffee.com/willtchambering](https://buymeacoffee.com/willtchambering).
 - Support link also added to README.
+
 
 ## [1.4.1] - 2026-04-17
 
@@ -34,6 +44,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Removed
 - Dead `.status-bar.inactive` CSS class (never applied in JS).
 
+
 ## [1.4.0] - 2026-04-17
 
 ### Changed — Robustness pass
@@ -45,10 +56,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Known Limitation
 - Because the content script returns early on non-`/projects` pages and Claude.ai is a React SPA, **navigating to `/projects` via in-app navigation (without a page reload) will not engage auto-sort until the page is reloaded**. Opening `/projects` directly, or reloading once there, works as expected.
 
+
 ## [1.3.2] - 2026-04-17
 
 ### Changed
 - Manual sort buttons (A → Z, Z → A) are now disabled/grayed out while Auto-sort is on, since auto-sort would undo any manual re-sort anyway. Tooltip explains why they're disabled.
+
 
 ## [1.3.1] - 2026-04-17
 
@@ -57,6 +70,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Debug badge also appears in the popup header when Debug Mode is on (mirrors Settings badge).
+
 
 ## [1.3.0] - 2026-04-17
 
@@ -67,16 +81,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Additional log points for observer mutations, navigation events, and message handling
 - Orange **DEBUG** badge appears next to the Settings title when debug mode is on
 - `host_permissions: https://claude.ai/*` in manifest (enables settings page to broadcast debug state to open claude.ai tabs)
-
 ### Changed
 - All existing console logging now gated by Debug Mode (was previously always-on)
 - Popup logging also gated by Debug Mode
+
 
 ## [1.2.1] - 2026-04-17
 
 ### Removed
 - "Auto-sort by default" option from Settings page (did not function as intended)
 - Associated `defaultAutoSort` storage key (cleaned up automatically on next load)
+
 
 ## [1.2.0] - 2026-04-16
 
@@ -96,12 +111,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Cross-browser API shim added (supports Firefox, Chrome, Edge)
 
 ### Removed
-- `window.__claudeSorterDiag` diagnostic function (production hygiene)
+- `window.__sorryDaveDiag` diagnostic function (production hygiene)
 - `innerHTML` usage in popup (replaced with DOM-built SVG nodes)
 
 ### Security
 - Console logging now gated behind a debug flag (prevents project-name leakage)
 - All runtime messages now validated for origin and type before being acted on
+
 
 ## [1.0.0] - 2026-04-16
 

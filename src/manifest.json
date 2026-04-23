@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "Claude Projects Sorter",
-  "version": "1.5.1",
+  "name": "Sorry Dave I Can't Do That",
+  "version": "1.5.2",
   "description": "Sorts Claude.ai projects alphabetically (0-9 then A-Z) with reverse sort support.",
-  "author": "William Totman II",
+  "author": "William G. Totman II",
 
   "icons": {
     "48": "icons/icon48.png",
@@ -15,7 +15,7 @@
     "default_icon": {
       "48": "icons/icon48.png"
     },
-    "default_title": "Claude Projects Sorter",
+    "default_title": "Sorry Dave I Can't Do That",
     "default_popup": "popup/popup.html"
   },
 
@@ -34,18 +34,13 @@
     }
   ],
 
-  "permissions": [
-    "storage",
-    "activeTab"
-  ],
+  "permissions": ["storage", "activeTab"],
 
-  "host_permissions": [
-    "https://claude.ai/*"
-  ],
+  "host_permissions": ["https://claude.ai/*"],
 
   "browser_specific_settings": {
     "gecko": {
-      "id": "claude-projects-sorter@wtotman",
+      "id": "sorry-dave-i-cant-do-that@wtotman",
       "strict_min_version": "115.0"
     }
   }

@@ -4,7 +4,7 @@
 # Firefox AMO, or Edge Add-ons submission.
 #
 # Usage:  ./build.sh
-# Output: claude-projects-sorter-vX.Y.Z.zip  (version read from src/manifest.json)
+# Output: sorry-dave-i-cant-do-that-vX.Y.Z.zip  (version read from src/manifest.json)
 
 set -euo pipefail
 
@@ -12,7 +12,7 @@ cd "$(dirname "$0")"
 
 # Extract version from manifest
 VERSION=$(grep '"version"' src/manifest.json | head -1 | sed 's/[^0-9.]//g')
-OUT="claude-projects-sorter-v${VERSION}.zip"
+OUT="sorry-dave-i-cant-do-that-v${VERSION}.zip"
 
 echo "Building ${OUT}…"
 

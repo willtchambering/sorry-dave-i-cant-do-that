@@ -1,5 +1,5 @@
 /**
- * Claude Projects Sorter — Content Script
+ * Sorry Dave I Can't Do That — Content Script
  * Sorts project cards on claude.ai/projects (0–9 then A–Z)
  *
  * Path-gating (Option A): this script is strictly silent when the
@@ -15,24 +15,30 @@
   "use strict";
 
   // Cross-browser API shim
-  const ext = (typeof browser !== "undefined") ? browser : chrome;
+  const ext = typeof browser !== "undefined" ? browser : chrome;
 
   // ── Path gate ──────────────────────────────────────────────────
   // Strict silence if not on /projects.
   function isOnProjectsPage() {
-    return window.location.pathname === "/projects"
-        || window.location.pathname.startsWith("/projects/");
+    return (
+      window.location.pathname === "/projects" ||
+      window.location.pathname.startsWith("/projects/")
+    );
   }
 
   if (!isOnProjectsPage()) return;
 
   // ── Runtime state ──────────────────────────────────────────────
   let sortEnabled = true;
-  let observer    = null;
-  let debugMode   = false;
+  let observer = null;
+  let debugMode = false;
 
-  const log  = (...args) => { if (debugMode) console.log("[Claude Projects Sorter]", ...args); };
-  const warn = (...args) => { if (debugMode) console.warn("[Claude Projects Sorter]", ...args); };
+  const log = (...args) => {
+    if (debugMode) console.log("[Sorry Dave I Can't Do That]", ...args);
+  };
+  const warn = (...args) => {
+    if (debugMode) console.warn("[Sorry Dave I Can't Do That]", ...args);
+  };
 
   // ── 1. Comparator (0-9 before A-Z) ─────────────────────────────
   function compareNames(a, b) {
@@ -41,18 +47,21 @@
     const aNum = /^\d/.test(an);
     const bNum = /^\d/.test(bn);
     if (aNum && !bNum) return -1;
-    if (!aNum && bNum) return  1;
-    return an.localeCompare(bn, undefined, { numeric: true, sensitivity: "base" });
+    if (!aNum && bNum) return 1;
+    return an.localeCompare(bn, undefined, {
+      numeric: true,
+      sensitivity: "base",
+    });
   }
 
   // ── 2. Find the grid container and card wrappers ───────────────
   function findCards() {
     const links = Array.from(
-      document.querySelectorAll('a[data-dd-action-name="project-cell"]')
+      document.querySelectorAll('a[data-dd-action-name="project-cell"]'),
     );
     if (links.length === 0) return null;
 
-    const cards   = [];
+    const cards = [];
     let container = null;
 
     for (const link of links) {
@@ -80,15 +89,18 @@
     const link = card.querySelector('a[data-dd-action-name="project-cell"]');
     if (!link) return card.textContent.trim();
 
-    const dateLike = /^(\d+\s*(min|hour|day|week|month|year|s|m|h|d)|just now|today|yesterday|updated|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i;
+    const dateLike =
+      /^(\d+\s*(min|hour|day|week|month|year|s|m|h|d)|just now|today|yesterday|updated|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i;
     const walker = document.createTreeWalker(link, NodeFilter.SHOW_TEXT);
-    const texts  = [];
+    const texts = [];
     let node;
     while ((node = walker.nextNode())) {
       const t = node.textContent.trim();
       if (t.length > 1 && !dateLike.test(t)) texts.push(t);
     }
-    return texts.length ? texts.reduce((a, b) => b.length > a.length ? b : a) : link.textContent.trim();
+    return texts.length
+      ? texts.reduce((a, b) => (b.length > a.length ? b : a))
+      : link.textContent.trim();
   }
 
   // ── 4. Sort ────────────────────────────────────────────────────
@@ -102,7 +114,7 @@
     }
 
     const { container, cards } = result;
-    const items  = cards.map(el => ({ el, name: getProjectName(el) }));
+    const items = cards.map((el) => ({ el, name: getProjectName(el) }));
     const sorted = [...items].sort((a, b) => {
       const cmp = compareNames(a.name, b.name);
       return reverse ? -cmp : cmp;
@@ -115,7 +127,10 @@
     }
 
     sorted.forEach(({ el }) => container.appendChild(el));
-    log(`Sorted ${sorted.length} projects`, debugMode ? sorted.map(i => i.name) : "");
+    log(
+      `Sorted ${sorted.length} projects`,
+      debugMode ? sorted.map((i) => i.name) : "",
+    );
     return true;
   }
 
@@ -156,8 +171,8 @@
     if (observer) return;
     const target = document.querySelector("main") || document.body;
     log("observer: starting on", target.tagName);
-    observer = new MutationObserver(mutations => {
-      if (mutations.some(m => m.addedNodes.length > 0)) {
+    observer = new MutationObserver((mutations) => {
+      if (mutations.some((m) => m.addedNodes.length > 0)) {
         log("observer: mutation detected");
         debouncedSort();
       }
@@ -166,16 +181,29 @@
   }
 
   function stopObserver() {
-    if (observer) { observer.disconnect(); observer = null; log("observer: stopped"); }
+    if (observer) {
+      observer.disconnect();
+      observer = null;
+      log("observer: stopped");
+    }
   }
 
   // ── 8. Message bridge ──────────────────────────────────────────
   // Validate every incoming message: type must be a known string,
   // and only accept messages from our own extension.
-  const VALID_TYPES = new Set(["GET_STATUS", "SET_ENABLED", "SORT_NOW", "REVERSE_SORT", "SET_DEBUG"]);
+  const VALID_TYPES = new Set([
+    "GET_STATUS",
+    "SET_ENABLED",
+    "SORT_NOW",
+    "REVERSE_SORT",
+    "SET_DEBUG",
+  ]);
 
   ext.runtime.onMessage.addListener((msg, sender, sendResponse) => {
-    if (sender.id !== ext.runtime.id) { warn("rejected message from", sender.id); return false; }
+    if (sender.id !== ext.runtime.id) {
+      warn("rejected message from", sender.id);
+      return false;
+    }
     if (!msg || typeof msg !== "object" || !VALID_TYPES.has(msg.type)) {
       warn("rejected malformed message:", msg);
       return false;
@@ -187,8 +215,10 @@
     } else if (msg.type === "SET_ENABLED") {
       sortEnabled = msg.enabled === true;
       ext.storage.local.set({ sortEnabled });
-      if (sortEnabled) { startObserver(); sortProjects(); }
-      else stopObserver();
+      if (sortEnabled) {
+        startObserver();
+        sortProjects();
+      } else stopObserver();
       sendResponse({ ok: true });
     } else if (msg.type === "SORT_NOW") {
       sortProjects(true, false);
@@ -198,17 +228,27 @@
       sendResponse({ ok: true });
     } else if (msg.type === "SET_DEBUG") {
       debugMode = msg.enabled === true;
-      console.log("[Claude Projects Sorter] debug mode:", debugMode ? "ON" : "OFF");
+      console.log(
+        "[Sorry Dave I Can't Do That] debug mode:",
+        debugMode ? "ON" : "OFF",
+      );
       sendResponse({ ok: true });
     }
     return true;
   });
 
   // ── 9. Init ────────────────────────────────────────────────────
-  ext.storage.local.get(["sortEnabled", "debugMode"]).then(data => {
-    debugMode   = data.debugMode === true;
+  ext.storage.local.get(["sortEnabled", "debugMode"]).then((data) => {
+    debugMode = data.debugMode === true;
     sortEnabled = data.sortEnabled === true;
-    log("init — path:", window.location.pathname, "| sortEnabled:", sortEnabled, "| debugMode:", debugMode);
+    log(
+      "init — path:",
+      window.location.pathname,
+      "| sortEnabled:",
+      sortEnabled,
+      "| debugMode:",
+      debugMode,
+    );
 
     // One-time cleanup of deprecated preference (removed in 1.2.1)
     ext.storage.local.remove("defaultAutoSort").catch(() => {});

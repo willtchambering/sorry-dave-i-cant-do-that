@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Settings — Claude Projects Sorter</title>
+    <link rel="stylesheet" href="settings.css" />
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <button class="back-btn" id="backBtn" title="Close">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path
+              d="M4 4l8 8M12 4l-8 8"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+            />
+          </svg>
+        </button>
+        <div class="title-block">
+          <h1>
+            Settings
+            <span class="debug-badge" id="debugBadge" hidden>DEBUG</span>
+          </h1>
+          <p class="subtitle">Claude Projects Sorter</p>
+        </div>
+      </header>
+
+      <div class="section-label">Developer</div>
+      <div class="card">
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-label">Debug Mode</div>
+            <div class="toggle-desc">Verbose logging to browser console</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="debugToggle" />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="section-label">About</div>
+      <div class="card about-card">
+        <div class="about-row">
+          <span class="about-key">Author</span>
+          <span class="about-val">William Totman II</span>
+        </div>
+        <div class="divider"></div>
+        <div class="about-row">
+          <span class="about-key">Source Code</span>
+          <a
+            class="about-link"
+            href="https://github.com/willtchambering/"
+            target="_blank"
+            rel="noopener"
+          >
+            github.com/willtchambering
+            <svg width="11" height="11" viewBox="0 0 11 11" fill="none">
+              <path
+                d="M2 9L9 2M9 2H4M9 2v5"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </a>
+        </div>
+        <div class="divider"></div>
+        <div class="about-row">
+          <span class="about-key">Version</span>
+          <span class="about-val">1.5.3</span>
+        </div>
+      </div>
+
+      <div class="section-label">Support</div>
+      <a
+        class="bmac-btn"
+        href="https://buymeacoffee.com/willtchambering"
+        target="_blank"
+        rel="noopener"
+      >
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+        >
+          <path
+            d="M5 8h13l-1 11a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 8z"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M18 11h1.5a2 2 0 0 1 0 4H17.6"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          />
+          <path
+            d="M9 5c0-.8.4-1.5 1-2 .6-.5 1-1.2 1-2M13 5c0-.8.4-1.5 1-2 .6-.5 1-1.2 1-2"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+          />
+        </svg>
+        <span>Keep me connected to coffee</span>
+      </a>
+
+      <div class="copyright">
+        © <span id="year"></span> William Totman II. All rights reserved.
+      </div>
+    </div>
+    <script src="settings.js"></script>
+  </body>
+</html>

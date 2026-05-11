@@ -21,6 +21,3 @@ yarn-error.log
 
 # web-ext output (if you use Mozilla's CLI)
 web-ext-artifacts/
-
-# Extras that don't belong in the project 'README'
-instructions.md

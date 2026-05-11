@@ -6,8 +6,8 @@
 
   // Debug logging (gated behind storage.debugMode)
   let debugMode = false;
-  const dlog  = (...a) => { if (debugMode) console.log("[Sorry Dave I Can't Do That:popup]", ...a); };
-  const dwarn = (...a) => { if (debugMode) console.warn("[Sorry Dave I Can't Do That:popup]", ...a); };
+  const dlog  = (...a) => { if (debugMode) console.log("[Claude Projects Sorter:popup]", ...a); };
+  const dwarn = (...a) => { if (debugMode) console.warn("[Claude Projects Sorter:popup]", ...a); };
 
   // Read debug flag before anything else
   try {
@@ -78,18 +78,6 @@
         statusBar.classList.add("active");
         statusTxt.textContent = "Auto-Sort On";
         break;
-      case "not-claude":
-        statusBar.classList.add("wrong-page");
-        statusTxt.textContent = "Not on claude.ai";
-        break;
-      case "not-projects":
-        statusBar.classList.add("wrong-page");
-        statusTxt.textContent = "Not on projects page";
-        break;
-      case "unreachable":
-        statusBar.classList.add("wrong-page");
-        statusTxt.textContent = "Reload page to activate";
-        break;
       case "disabled":
         statusTxt.textContent = "Auto-Sort Off";
         break;
@@ -114,44 +102,60 @@
     }
   }
 
-  async function loadToggleFallback() {
+  // Reads the persisted toggle state into the UI. Off-page this is the
+  // primary source of truth; on-page it's the safety net before we hear
+  // from the content script.
+  async function loadStoredToggleState() {
     const data = await ext.storage.local.get("sortEnabled");
     toggle.checked = data.sortEnabled === true;
   }
 
-  if (!isClaudePage) {
-    setStatus("not-claude");
-    footer.textContent = "Open claude.ai/projects to use";
+  // Saves the toggle state directly to storage — no content script needed.
+  // The content script reads from storage on init, so this is picked up
+  // automatically the next time /projects loads (Option A behaviour).
+  async function saveToggle(enabled) {
+    await ext.storage.local.set({ sortEnabled: enabled });
+    dlog("sortEnabled saved:", enabled);
+  }
+
+  // Sets up the popup for an "off-page" context (not on /projects).
+  // The toggle still works — it writes directly to storage and the
+  // content script will pick it up next time /projects loads.
+  // Sort buttons stay disabled since they need the content script.
+  async function setupOffPage(footerHint) {
     sortBtn.disabled = true;
     reverseBtn.disabled = true;
-    toggle.disabled = true;
-    await loadToggleFallback();
+    await loadStoredToggleState();
+    setStatus(toggle.checked ? "active" : "disabled");
+    footer.textContent = footerHint;
+
+    toggle.addEventListener("change", async () => {
+      await saveToggle(toggle.checked);
+      setStatus(toggle.checked ? "active" : "disabled");
+      footer.textContent = footerHint;
+    });
+  }
+
+  if (!isClaudePage) {
+    await setupOffPage("Setting saved — visit claude.ai/projects to sort");
     return;
   }
 
   // Claude.ai but not /projects? Content script is silent there (by design).
-  // Show a friendly hint without attempting to message it.
   let pathname = "";
   try { pathname = new URL(tab.url).pathname; } catch (_) {}
   const isOnProjectsPath = pathname === "/projects" || pathname.startsWith("/projects/");
   if (!isOnProjectsPath) {
-    setStatus("not-projects");
-    footer.textContent = "Navigate to claude.ai/projects";
-    sortBtn.disabled = true;
-    reverseBtn.disabled = true;
-    toggle.disabled = true;
-    await loadToggleFallback();
+    await setupOffPage("Setting saved — visit claude.ai/projects to sort");
     return;
   }
 
   const status = await send({ type: "GET_STATUS" });
   if (!status) {
-    setStatus("unreachable");
-    footer.textContent = "Reload the page to activate";
-    sortBtn.disabled = true;
-    reverseBtn.disabled = true;
-    toggle.disabled = true;
-    await loadToggleFallback();
+    // Content script not (yet) reachable on /projects — fall back to the
+    // off-page flow so the toggle still works via storage. The content
+    // script will pick up the value on its next init.
+    await setupOffPage("Reload page to activate sorting now");
     return;
   }
 
@@ -172,9 +176,10 @@
     ? "Sorting on claude.ai/projects"
     : "Manual sort available";
 
-  // ── Toggle handler ──
+  // ── Toggle handler (on /projects — also notifies content script) ──
   toggle.addEventListener("change", async () => {
     const enabled = toggle.checked;
+    await saveToggle(enabled);
     await send({ type: "SET_ENABLED", enabled });
     setStatus(enabled ? "active" : "disabled");
     syncManualButtons(enabled);

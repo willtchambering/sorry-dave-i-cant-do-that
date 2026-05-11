@@ -1,6 +1,6 @@
 # Privacy Policy
 
-**Extension:** Sorry Dave I Can't Do That
+**Extension:** Claude Projects Sorter
 **Author:** William Totman II
 **Last updated:** 2026-04-17
 
@@ -32,7 +32,7 @@ The project names are used **only** to determine sort order and are never sent a
 
 ## Third-party services
 
-None. The extension contains no third-party libraries, trackers, or analytics SDKs. The optional "Keep Me Connected to Coffee" link in Settings opens the external buymeacoffee.com page in a new tab; following that link is entirely voluntary and governed by Buy Me a Coffee's own privacy policy.
+None. The extension contains no third-party libraries, trackers, or analytics SDKs. The optional "Keep me connected to coffee" link in Settings opens the external buymeacoffee.com page in a new tab; following that link is entirely voluntary and governed by Buy Me a Coffee's own privacy policy.
 
 ## Permissions explained
 

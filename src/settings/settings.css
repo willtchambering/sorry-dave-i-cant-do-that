@@ -222,8 +222,26 @@ input:checked + .slider::before {
   margin: 0 14px;
 }
 
-/* ── Buy Me a Coffee button ── */
-/* ── Handled by inline HTML ── */
+/* ── Keep me connected to Coffee button ── */
+.bmac-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-decoration: none;
+  background: #ffdd00;
+  color: #0d0c22;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid #e6c800;
+  transition:
+    transform 0.1s ease,
+    box-shadow 0.15s ease;
+  letter-spacing: 0.1px;
+}
 
 .bmac-btn:hover {
   box-shadow: 0 4px 12px rgba(255, 221, 0, 0.25);

@@ -84,4 +84,4 @@ Source: [github.com/willtchambering](https://github.com/willtchambering/)
 
 ## Support
 
-If you find this extension useful, you can [Keep Me Connected to Coffee™ ☕](https://buymeacoffee.com/willtchambering) — it helps keep the updates flowing.
+If you find this extension useful, you can [![Keep me connected to coffee](assets/bmac-button.svg)](https://buymeacoffee.com/willtchambering) — it helps keep the updates flowing.
